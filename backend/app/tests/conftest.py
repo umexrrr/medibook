@@ -7,7 +7,7 @@ from sqlalchemy.orm import sessionmaker
 os.environ["DATABASE_URL"] = "sqlite:///./test_medibook.db"
 os.environ["SECRET_KEY"] = "test-secret-key-for-pytest"
 
-from app.database import Base, get_db  # noqa: E402
+from app.database import Base, engine as app_engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.utils.seed import seed_database  # noqa: E402
 
@@ -35,6 +35,7 @@ def setup_test_db():
     finally:
         db.close()
     yield
+    app_engine.dispose()
     test_engine.dispose()
     if os.path.exists("./test_medibook.db"):
         os.remove("./test_medibook.db")

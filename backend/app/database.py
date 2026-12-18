@@ -14,7 +14,7 @@ engine_kwargs = {
     "pool_pre_ping": True,
 }
 
-engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
+engine = create_engine(settings.effective_database_url, **engine_kwargs)
 
 if settings.is_sqlite:
     @event.listens_for(engine, "connect")

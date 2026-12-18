@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -39,12 +40,23 @@ class Settings(BaseSettings):
     )
 
     @property
+    def effective_database_url(self) -> str:
+        url = self.DATABASE_URL.strip()
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+psycopg://", 1)
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+psycopg://", 1)
+        if url == "sqlite:///./medibook.db" and os.environ.get("VERCEL"):
+            return "sqlite:////tmp/medibook.db"
+        return url
+
+    @property
     def cors_origins_list(self) -> List[str]:
         return [origin.strip() for origin in self.BACKEND_CORS_ORIGINS.split(",") if origin.strip()]
 
     @property
     def is_sqlite(self) -> bool:
-        return self.DATABASE_URL.startswith("sqlite")
+        return self.effective_database_url.startswith("sqlite")
 
 
 @lru_cache()

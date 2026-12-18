@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -16,16 +17,30 @@ from app.api import (
     specializations,
 )
 from app.core.config import settings
-from app.database import get_db
+from app.database import Base, SessionLocal, engine, get_db
 from app.models.appointment import Appointment
 from app.models.doctor import Doctor
 from app.models.patient import Patient
 from app.models.specialization import Specialization
+from app.utils.seed import seed_database
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_database(db)
+    finally:
+        db.close()
+    yield
+
 
 app = FastAPI(
     title="MediBook API",
     description="MediBook – Doctor Appointment Booking and Hospital Management System",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
